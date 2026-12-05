@@ -1,0 +1,27 @@
+# Goes in each mapleleafs-ksa app repo that's in apps.json, e.g.
+# mapleleafs-ksa/mapleleafs, as .github/workflows/release-on-new-server.yml.
+# The same file works in every app repo.
+name: Release on the new server
+
+# When a version tag (v1.4.0 or 1.4.0) is pushed, or a release is published,
+# releases this app: mapleleafs-ksa/docker-images sets it to the tag in
+# apps.json, then the image is built and deployed to
+# https://maple-leafs.whitestork.ws. Pushes to branches deploy nothing.
+#
+# The steps are in docker-images' start-release.yml. This repo needs the
+# pipeline GitHub App's vars.PIPELINE_APP_ID and secrets.PIPELINE_APP_KEY (see
+# the README in mapleleafs-ksa/docker-images).
+
+on:
+  push:
+    tags: ["v[0-9]*", "[0-9]*"]
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  release:
+    uses: mapleleafs-ksa/docker-images/.github/workflows/start-release.yml@main
+    secrets:
+      PIPELINE_APP_KEY: ${{ secrets.PIPELINE_APP_KEY }}
